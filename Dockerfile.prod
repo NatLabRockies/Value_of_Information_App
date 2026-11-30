@@ -1,6 +1,7 @@
 # ===== BUILD STAGE =====
 ARG BASE_IMAGE_TAG
-FROM python:${BASE_IMAGE_TAG:-3.12.2-slim-bookworm} AS build
+ARG DOCKERHUB_REGISTRY=docker.io
+FROM ${DOCKERHUB_REGISTRY}/library/python:${BASE_IMAGE_TAG:-3.12.2-slim-bookworm} AS build
 
 ARG UID=1000
 ARG GID=1000
@@ -48,7 +49,7 @@ COPY --chown=python:python dtree.png ./
 ARG BASE_IMAGE_TAG
 
 # ===== FINAL IMAGE =====
-FROM python:${BASE_IMAGE_TAG:-3.12.2-slim-bookworm}
+FROM ${DOCKERHUB_REGISTRY}/library/python:${BASE_IMAGE_TAG:-3.12.2-slim-bookworm}
 
 ARG UID=1000
 ARG GID=1000
