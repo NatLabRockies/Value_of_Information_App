@@ -45,7 +45,7 @@ vprior_depth = np.array([1000,2000,3000,4000,5000,6000])
 count_ij = np.zeros((2,6))
 value_array, value_array_df = make_value_array(count_ij, profit_drill_pos= 15e6, cost_drill_neg = -1e6)
 # # st.write('value_array', value_array)
-#Assigning values that match GEOPHIRES drilling costs.
+# Assigning values that match GEOPHIRES drilling costs.
 value_drill_DRYHOLE = np.array([-1.9e6, -2.8e6, -4.11e6, -5.81e6, -7.9e6, -10.4e6])
 
 vprior_depth = np.array([1000,2000,3000,4000,5000,6000])
@@ -67,7 +67,7 @@ ax.xaxis.set_major_formatter('{x:0,.0f}')
 newValuedf1 = pd.DataFrame({
                "action": [ 'walk away','drill',],               
                 "Positive: Geothermal Resource Exists": [0,value_array_df.iloc[1,1]*10],
-                "Negative: Absence of Geothermal": [0,'User Defined Revenue - drilling costs']}   
+                "Negative: Absence of Geothermal": [0,'Drilling costs']}   
         )
 
 # list = 
