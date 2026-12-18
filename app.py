@@ -159,7 +159,7 @@ if showVperfect:
     ax1.plot(VOIperfect, vprior_depth, 'b--', label='$VOI_{perfect}$')
 
 plt.legend(loc=1)
-ax1.set_xlim([vprior_INPUT_min, value_array[-1,-1]*0.8]) # XLIM was (VPI_max+20)
+ax1.set_xlim([vprior_INPUT_min, value_array[-1,-1]*0.6]) # XLIM was (VPI_max+20)
 formatter = ticker.ScalarFormatter()
 formatter.set_scientific(False)
 # ax.yaxis.set_major_formatter(formatter)
