@@ -118,17 +118,35 @@ showVperfect = st.checkbox('Show Vperfect')
 #showVperfect2 = st.checkbox('Show Vperfect')
 firstfig2, ax1 = plt.subplots() # Plotting the VOI figure
 
-ax1.plot(vprior_depth, vprior_INPUT_demo_list, 'g.-', linewidth=5,label='$V_{prior}$')
-plt.ylabel(r'Average Outcome Value [\$]',fontsize=14)
-plt.xlabel('Well Depth (m)', color='brown',fontsize=14)
+geology_background = plt.imread(os.path.join(os.path.dirname(__file__), 'assets', 'th2.jpeg'))
+geology_top_depth = -(0.20 / (1.0 - 0.20)) * vprior_depth[-1]
+ax1.imshow(
+    geology_background,
+    extent=(0, 1, vprior_depth[-1], geology_top_depth),
+    transform=ax1.get_yaxis_transform(),
+    aspect='auto',
+    interpolation='bilinear',
+    alpha=0.16,
+    zorder=0,
+)
+
+ax1.plot(vprior_INPUT_demo_list, vprior_depth, 'g.-', linewidth=5,label='$V_{prior}$')
+ax1.set_xlabel(r'Average Outcome Value [\$]', fontsize=14)
+ax1.set_ylabel('Well Depth (m)', color='brown', fontsize=14)
 
 # Plotting text on the VOI plot
 txtonplot = r'$v_{a=Drill}(\Theta=Positive) =$'
-ax1.text(np.min(vprior_depth), value_array[-1,-1]*0.7, txtonplot+'\${:0,.0f}'.format(value_array[-1,-1]), 
-        size=12, color='green',
-         #va="baseline", ha="left", multialignment="left",
-          horizontalalignment='left',
-         verticalalignment='top')#, bbox=dict(fc="none"))
+label = txtonplot + '\n' + r'\${:0,.0f}'.format(value_array[-1, -1])
+
+ax1.text(
+    0.5, 0.97, label,
+    transform=ax1.transAxes,
+    ha='center',
+    va='top',
+    fontsize=10,
+    color='green',
+    clip_on=True,
+)
 
 # Plotting the inset axes with drilling cost curve
 
@@ -137,17 +155,18 @@ if showVperfect:
     # st.write('VPI',np.array(VPIlist),vprior_INPUT_demo_list)
     VOIperfect = np.maximum((np.array(VPIlist)-np.array(vprior_INPUT_demo_list)),np.zeros(len(vprior_INPUT_demo_list)))
     # VPI_list = list(map(lambda v: mymodule.f_Vperfect(Pr_prior_POS_demo, value_array, v), value_drill_DRYHOLE))
-    ax1.plot(vprior_depth,VPIlist,'b', linewidth=5, alpha=0.5, label='$V_{perfect}$')
-    ax1.plot(vprior_depth,VOIperfect,'b--', label='$VOI_{perfect}$')
+    ax1.plot(VPIlist, vprior_depth, 'b', linewidth=5, alpha=0.5, label='$V_{perfect}$')
+    ax1.plot(VOIperfect, vprior_depth, 'b--', label='$VOI_{perfect}$')
 
 plt.legend(loc=1)
-plt.ylim([vprior_INPUT_min,value_array[-1,-1]*0.8]) # YLIM was (VPI_max+20)
+ax1.set_xlim([vprior_INPUT_min, value_array[-1,-1]*0.8]) # XLIM was (VPI_max+20)
 formatter = ticker.ScalarFormatter()
 formatter.set_scientific(False)
 # ax.yaxis.set_major_formatter(formatter)
-ax1.yaxis.set_major_formatter('${x:0,.0f}') #:0,.0f
-ax1.xaxis.set_major_formatter(formatter)
-ax1.xaxis.set_major_formatter('{x:0,.0f}')
+ax1.xaxis.set_major_formatter('${x:0,.0f}')
+ax1.yaxis.set_major_formatter(formatter)
+ax1.tick_params(axis='x', labelrotation=30)
+ax1.set_ylim(vprior_depth[-1], geology_top_depth)
 
 axins1 = inset_axes(
     ax1,
@@ -156,18 +175,16 @@ axins1 = inset_axes(
     loc="center right",
 )
 
-axins1.plot(vprior_depth,value_drill_DRYHOLE,'g.-', linewidth=5)#,color = 'red')
+axins1.plot(value_drill_DRYHOLE, vprior_depth, 'r.-', linewidth=5)#,color = 'red')
+axins1.invert_yaxis()
 
-#plt.ylabel(r'Average Drilling Cost [\$]',fontsize=7)
-plt.xlabel('Depth (m)', color='brown',fontsize=7)
+axins1.set_ylabel('Depth (m)', fontsize=7)
 plt.title(r'Drilling Costs [\$]', fontsize = 7)
 formatter = ticker.ScalarFormatter()
-formatter.set_scientific(True)
+formatter.set_scientific(False)
+axins1.xaxis.set_major_formatter('${x:0,.0f}')
+axins1.tick_params(axis='x', colors='red', labelrotation=30)
 axins1.yaxis.set_major_formatter(formatter)
-axins1.yaxis.set_major_formatter('${x:0,.0f}') #:0,.0e
-axins1.tick_params(axis='y', colors='red')
-axins1.xaxis.set_major_formatter(formatter)
-axins1.xaxis.set_major_formatter('{x:0,.0f}')
 
 #Show the VOI plot
 shared_pyplot(firstfig2)
@@ -182,6 +199,15 @@ st.markdown("""<hr style="height:10px;border:none;color:#333;background-color:#3
 
 
 # Sidebar is where user picks data file
+def read_uploaded_csv(uploaded_file):
+    uploaded_file.seek(0)
+    try:
+        return pd.read_csv(uploaded_file, encoding='utf-8-sig')
+    except UnicodeDecodeError:
+        uploaded_file.seek(0)
+        return pd.read_csv(uploaded_file, encoding='cp1252')
+
+
 with st.sidebar:
     attribute0 = None        
     # LOCATION OF THIS FILE 
@@ -217,7 +243,7 @@ with st.sidebar:
                     st.write('You didn\'t select a NEG file, try again')
                 else:
                     pos_upload_file = uploaded_file
-                    df = pd.read_csv(pos_upload_file)
+                    df = read_uploaded_csv(pos_upload_file)
             #       st.write('attribute0 is None',attribute0==None, not attribute0)
             #       if not attribute0:
                     attribute0 = st.selectbox('Which attribute would you like to explore?', df.columns)
@@ -229,7 +255,7 @@ with st.sidebar:
                     st.write('You didn\'t select a POS file, try again')
                 else:
                     neg_upload_file = uploaded_file
-                    dfN = pd.read_csv(neg_upload_file)
+                    dfN = read_uploaded_csv(neg_upload_file)
                     count_neg = count_neg + 1       
             else:
                 if ( uploaded_file.name[0:3] == 'NEG'):
@@ -407,4 +433,3 @@ if uploaded_files is not None:
         st.write("Please upload data files on left")
 else:
     st.write("Please upload any data.")
-        

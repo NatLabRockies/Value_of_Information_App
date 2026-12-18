@@ -42,6 +42,7 @@ COPY --chown=python:python User_input.py ./
 COPY --chown=python:python VOI.py ./
 # Copy required image assets if used at runtime
 COPY --chown=python:python dtree.png ./
+COPY --chown=python:python assets/th2.jpeg ./assets/th2.jpeg
 
 # ===== FINAL IMAGE =====
 FROM python:${BASE_IMAGE_TAG:-3.12-slim}
