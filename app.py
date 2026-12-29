@@ -79,7 +79,10 @@ newValuedf1.style.set_properties(**{'font-size': '35pt'}) # this doesn't seem to
 # Code to input these values
 original_title = '<p style="font-family:Courier; color:Black; font-size: 25px;"> Enter revenue for your \'drill\' decision with *positive* geothermal combination [$] </p>'
 st.markdown(original_title, unsafe_allow_html=True)
-edited_df = st.data_editor(newValuedf1,hide_index=True,use_container_width=True)
+edited_df = st.data_editor(newValuedf1,hide_index=True,use_container_width=True,
+                           column_config={
+                               "Positive: Geothermal Resource Exists": st.column_config.NumberColumn(format="dollar"),
+                           })
 # try this https://discuss.streamlit.io/t/center-dataframe-header/51193/4
 # newValuedf1.style.set_properties(**{'text-align': 'center'}).set_table_styles([{'selector': 'th', 'props': [('text-align', 'center')]}])
 # st.markdown('<style>.col_heading{text-align: center;}</style>', unsafe_allow_html=True)
