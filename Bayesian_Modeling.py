@@ -84,9 +84,9 @@ def likelihood_KDE(X_train,X_test, y_train, y_test,x_cur, best_parameters):
     # ax2.hist(X_test,alpha=0.5,color='grey',label='X_test',rwidth=(X_test.max() - X_test.min()) / kde_pos.bandwidth,hatch='/')
     #n_out = ax2.hist([X_test[y_test>0],X_test[y_test==0]], alpha=0.5,facecolor=['g','r'],
     n_out = ax2.hist(X_pos_all, alpha=0.3,facecolor='orangered',#[X_train[y_train>0]]
-                     histtype='bar', hatch='O',edgecolor='grey',label='$~Pr(X|\Theta=Existence_{geothermal}$)',bins=x_d) #tacked,bins rwidth= kde_pos.bandwidth) #rwidth= kde_pos.bandwidth,
+                     histtype='bar', hatch='O',edgecolor='grey',label='Data Colocated w/Positive',bins=x_d) #tacked,bins rwidth= kde_pos.bandwidth) #rwidth= kde_pos.bandwidth,
     n_out = ax2.hist(X_neg_all, alpha=0.3,facecolor='cornflowerblue',#X_train[y_train==0]
-                     histtype='barstacked',hatch='/',edgecolor='grey',label='$~Pr(X|\Theta=Absence_{geothermal}$)',bins=x_d) #rwidth= kde_pos.bandwidth (X_test.max() - X_test.min()) / 
+                     histtype='barstacked',hatch='/',edgecolor='grey',label='Data Colocated w/Negative',bins=x_d) #rwidth= kde_pos.bandwidth (X_test.max() - X_test.min()) / 
                      
     ax2.legend(fontsize=18)
     ax2.set_ylabel('Empirical data counts', fontsize=18)
@@ -99,8 +99,8 @@ def likelihood_KDE(X_train,X_test, y_train, y_test,x_cur, best_parameters):
     ax1.fill_between(x_d, neg_like_scaled, alpha=0.3,color='cornflowerblue') #red
     ax1.plot(x_d,neg_like_scaled,'cornflowerblue','.') #r
     ax1.legend(loc=0, fontsize=17)
-    ax1.set_ylabel(' Likelihood $~Pr(x | y=Geothermal_{neg/pos}$', fontsize=25)#, rotation=-90)
-    ax2.set_xlabel(str(x_cur), fontsize=18)
+    ax1.set_ylabel(' Likelihood $~Pr(x | y=Geothermal_{neg/pos}$', fontsize=20)#, rotation=-90)
+    ax2.set_xlabel('Data units: ' + str(x_cur), fontsize=18)
     ax1.tick_params(labelsize=20)
     ax_ylims = ax1.axes.get_ylim()  
     #print('ax_ylims',ax_ylims)
@@ -167,13 +167,13 @@ def Scaledlikelihood_KDE(Pr_prior_POS, Likelihood_neg, Likelihood_pos, X_train,X
     ax2_ylims = ax2.axes.get_ylim()  
 
     ax1 = plt.twinx(ax=ax2)
-    ax1.fill_between(x_sampled, ScaledLikelihood[:,1], alpha=0.4,label='$~Pr(X|\Theta=Existence_{geothermal}$)',color='orangered') #green norm_pos1, InputMarg_weight
-    ax1.plot(x_sampled, ScaledLikelihood[:,1],'g.') # norm_pos1
-    ax1.fill_between(x_sampled,ScaledLikelihood[:,0], alpha=0.3,label='$~Pr(X|\Theta=Absence_{geothermal}$)',color='cornflowerblue') #red norm_neg1 InputMarg_weight
-    ax1.plot(x_sampled, ScaledLikelihood[:,0],'r.')  #norm_neg1
+    ax1.fill_between(x_sampled, ScaledLikelihood[:,1], alpha=0.4,label='$~Pr(X|\Theta=Existence_{geothermal}$)',color='orangered') 
+    ax1.plot(x_sampled, ScaledLikelihood[:,1],color='r',marker='.') # norm_pos1
+    ax1.fill_between(x_sampled,ScaledLikelihood[:,0], alpha=0.3,label='$~Pr(X|\Theta=Absence_{geothermal}$)',color='cornflowerblue') 
+    ax1.plot(x_sampled, ScaledLikelihood[:,0],color='b',marker='.')  #norm_neg1
     ax1.legend(loc=0, fontsize=17)
     ax1.set_ylabel(' Scaled Likelihood $~Pr(x | y=Geothermal_{neg/pos}$', fontsize=25)#, rotation=-90)
-    ax2.set_xlabel(str(x_cur), fontsize=18)
+    ax2.set_xlabel('Data units: ' + str(x_cur), fontsize=18)
     ax1.tick_params(labelsize=20)
     ax_ylims = ax1.axes.get_ylim()  
     #print('ax_ylims',ax_ylims)
@@ -251,7 +251,7 @@ def Posterior_Marginal_plot(post_input, post_uniform,marg,x_cur, x_sample):
     #plt.plot(x_sample,post_uniform[:,1],color='purple', alpha=0.1)
     plt.ylim([0,1])
     plt.legend(loc=2,fontsize=18,facecolor='w')#,draggable='True') 
-    plt.xlabel(str(x_cur), fontsize=20)
+    plt.xlabel('Data units: ' + str(x_cur), fontsize=20)
     plt.ylabel('Posterior Probability', fontsize=20, color='purple')
     axes.tick_params(axis='x', which='both', labelsize=20)
     axes.tick_params(axis='y', which='both', labelsize=20, colors='purple')
@@ -261,7 +261,7 @@ def Posterior_Marginal_plot(post_input, post_uniform,marg,x_cur, x_sample):
     ax2.fill_between(x_sample,marg, where=marg>=np.zeros(len(x_sample)), interpolate=True, color='orange',alpha=0.03)
     ax2.tick_params(axis='x', which='both', labelsize=20)
     ax2.tick_params(axis='y', which='both', colors='orange', labelsize=20)
-    ax2.set_ylabel('Marginal Probability', color='orange',fontsize=20)
+    ax2.set_ylabel('Data Distribution (Marginal Probability)', color='orange',fontsize=15)
       
     # plt.legend(loc=1,fontsize=18) 
     shared_pyplot(fig4)
